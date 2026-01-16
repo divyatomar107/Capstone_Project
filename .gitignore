@@ -1,0 +1,19 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Logs
+*.log
+
+# Data files (outputs, backups)
+*.csv
+*.json
+
+# Environment variables (security best practice)
+.env
+
+
+#What .gitignore Does
+# Purpose: Tells Git which files/folders to ignore so they don’t get committed to your repository.
+# Benefit: Keeps your repo clean, lightweight, and free of clutter (like logs, cache, or sensitive files).
+# Professional signal: Recruiters see .gitignore and know you’re comfortable with version control best practices.
