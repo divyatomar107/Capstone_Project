@@ -1,15 +1,15 @@
-"""Core Packages for Your ETL Project
-Data handling & transformation
-- pandas → for cleaning and transforming datasets
-- SQLAlchemy → for database connectivity (if you demo relational sources)
-AWS integration
-- boto3 → AWS SDK for Python (DynamoDB, S3 operations)
-Big data analytics
-- pyspark → Spark engine for distributed analytics
-Optional helpers (recommended for polish)
-- python-dotenv → load environment variables securely (instead of hardcoding AWS keys)
-- requests → if you plan to pull data from APIs
-- pytest → for unit testing transformations"""
+# Core Packages for Your ETL Project
+# Data handling & transformation
+# - pandas → for cleaning and transforming datasets
+# - SQLAlchemy → for database connectivity (if you demo relational sources)
+# AWS integration
+# - boto3 → AWS SDK for Python (DynamoDB, S3 operations)
+# Big data analytics
+# - pyspark → Spark engine for distributed analytics
+# Optional helpers (recommended for polish)
+# - python-dotenv → load environment variables securely (instead of hardcoding AWS keys)
+# - requests → if you plan to pull data from APIs
+# - pytest → for unit testing transformations
 
 
 pandas==2.2.0
