@@ -269,6 +269,219 @@ Imagine an e‑commerce platform running a flash sale. During peak traffic, thou
 👉 Business Impact: Monitoring prevents downtime, protects revenue, and ensures the pipeline remains resilient and reliable even under sudden workload spikes.
  
 
+DynamoDB Capacity Monitoring Script
+This Python script monitors AWS DynamoDB read/write capacity utilization using CloudWatch metrics. It logs anomalies to a file and can optionally send SNS notifications when thresholds are exceeded.
+
+🚀 Features
+- Fetches ConsumedReadCapacityUnits and ConsumedWriteCapacityUnits from CloudWatch.
+- Logs anomalies to ../logs/anomaly.log with timestamps and severity levels.
+- Configurable thresholds for anomaly detection.
+- Optional SNS integration for real‑time alerts.
+- Test mode for simulating anomalies without hitting AWS.
+
+
+📊 Sales Dashboard
+A Streamlit dashboard that visualizes cleaned sales data, tracks anomalies, and integrates with ETL and backup scripts. This project demonstrates end‑to‑end data engineering workflows with real‑time monitoring and automation.
+
+🚀 Features
+- KPIs at a glance:
+- Total regions
+- Total sales
+- Last backup time
+- Charts & Tables:
+- Revenue by region (bar chart)
+- Average sales per region (interactive table)
+- Anomaly Detection:
+- Reads from ../logs/anomaly.log
+- Displays latest warnings or ✅ confirms no anomalies
+- Action Buttons:
+- 🚀 Run ETL pipeline (extract_transform.py)
+- 💾 Run S3 backup (backup_s3.py)
+- Operational Health:
+- Shows last refresh timestamp
+- Logs backup activity in ../logs/backup_log.txt
+
+
+📤 Kafka Producer for Orders & Sales Summary
+This Python script demonstrates a Kafka producer workflow that:
+- Ensures required topics exist (orders, sales_summary).
+- Streams real‑time order events.
+- Publishes ETL output from a cleaned sales CSV.
+- Uses JSON serialization for structured messaging.
+
+🚀 Features
+- Topic Management: Automatically creates topics if they don’t exist.
+- Order Events: Sends sample order transactions with timestamps.
+- Sales Summary Events: Reads from ../analytics/sales_cleaned.csv and streams rows to Kafka.
+- Robustness: Handles missing CSV files gracefully.
+- Serialization: Converts Python dictionaries to JSON for Kafka messages.
+
+📥 Kafka Consumer for Orders & Sales Summary
+This Python script demonstrates a Kafka consumer workflow that:
+- Listens to the orders and sales_summary topics.
+- Deserializes JSON messages into Python dictionaries.
+- Writes structured data into a CSV sink file (etl_output.csv).
+- Provides a unified dataset for downstream analytics and dashboards.
+
+🚀 Features
+- Multi‑topic consumption: Subscribes to both orders and sales_summary.
+- JSON deserialization: Converts Kafka messages into Python dicts.
+- ETL sink: Writes messages into ../analytics/etl_output.csv with consistent schema.
+- Immediate persistence: Flushes data after each write to ensure durability.
+- Logging to console: Prints confirmation for each message written
+
+
+📊 Real‑Time Streaming Dashboard
+A Streamlit dashboard that visualizes Kafka pipeline outputs written to etl_output.csv. This project demonstrates how to build a real‑time analytics layer on top of streaming data pipelines.
+
+🚀 Features
+- Orders Stream:
+- Orders per minute (line chart)
+- Revenue trends (area chart)
+- Event type distribution (bar chart)
+- Average order value (metric card)
+- Sales Summary:
+- Total sales by region
+- Average sales by region
+- Regional comparison (side‑by‑side bar chart)
+
+- Raw Data Preview:
+- Interactive table showing the latest Kafka consumer output
+- Operational Health:
+- Manual refresh button (🔄 Refresh Data)
+- Last updated timestamp indicator
+
+Week -3
+
+🏗️ What is a Data Warehouse?
+- A data warehouse is like a big storage system designed specifically for analytics (not day‑to‑day transactions).
+- Think of it as a library of cleaned, organized data where you can run powerful queries to answer business questions.
+- Examples: Amazon Redshift, Snowflake, Google BigQuery.
+
+🔹 Why Do We Integrate With a Warehouse?
+Right now, your pipeline is producing CSV files and showing them in a Streamlit dashboard. That’s great for small demos, but in real companies:
+- Data comes in huge volumes (millions of rows).
+- CSVs are not efficient for complex queries (like “sales by region over 2 years”).
+- Warehouses are optimized for fast queries, joins, and aggregations.
+👉 Integration means: loading your pipeline’s output into a warehouse so you can do deeper analytics.
+
+🔹 How It Works (Simple Flow)
+- Data lands in S3 (your cloud storage bucket).
+- Warehouse loads it:
+- Redshift: COPY command pulls CSV/Parquet from S3.
+- Snowflake: COPY INTO from a stage linked to S3.
+- Data model:
+- Organize into fact tables (sales transactions) and dimension tables (customers, products).
+- This is called a star schema.
+- Analytics views:
+- Create SQL views like sales_summary to quickly answer questions.
+- Example: “Show total sales per region and average order value.”
+
+🔹 Benefits
+- Scalability: Handles billions of rows.
+- Speed: Queries run much faster than on raw CSVs.
+- Structure: Star schema makes data easy to understand.
+- Integration: Dashboards (like Streamlit, Power BI, Tableau) can connect directly to the warehouse.
+
+📊 Beginner Analogy
+Imagine you’re running a shop:
+- CSV files = your handwritten notebooks of daily sales.
+- Warehouse = a digital accounting system where all notebooks are typed in, organized, and searchable.
+- With the warehouse, you can instantly ask:
+- “What’s my best‑selling product this year?”
+- “Which region spends the most?”
+- “What’s the average order value per customer segment?”
+
+🪣 S3 Buckets (Storage)
+- What S3 does: It’s like a giant hard drive in the cloud. You can dump files there — CSVs, Parquet, JSON, images, logs, anything.
+- Strengths:
+- Cheap, durable storage.
+- Great for keeping raw data, backups, or staging files.
+- Limitations:
+- S3 doesn’t “understand” your data — it just stores files.
+- You can’t easily run complex SQL queries directly on S3.
+- Joins, aggregations, analytics are slow or require extra tools.
+🏗️ Data Warehouse (Analytics)
+- What a warehouse does: It’s like a specialized database built for analytics.
+- Strengths:
+- Optimized for fast queries across billions of rows.
+- Lets you design schemas (fact + dimension tables).
+- Supports SQL views for business reporting.
+- Connects easily to dashboards (Streamlit, Power BI, Tableau).
+- Limitations:
+- Costs more than raw storage.
+- Not meant for storing unstructured files (images, logs).
+
+🔄 Why Use Both Together
+Think of it like this:
+- S3 = your raw data lake (cheap storage, staging area).
+- Warehouse = your analytics brain (structured, fast queries).
+👉 Typical flow:
+- Raw data lands in S3 (from Kafka, backups, ETL).
+- Warehouse loads structured tables from S3.
+- Analysts run SQL queries on the warehouse.
+- Dashboards connect to the warehouse for real‑time insights.
+
+📊 Beginner Analogy
+- S3 bucket = a big box where you throw all receipts from your shop.
+- Warehouse = an accountant’s system where receipts are organized into tables (sales, customers, products) so you can instantly ask:
+- “What’s my total revenue by region?”
+- “Which product category is growing fastest?”
+- “What’s the average order value?”
+
+ Recruiter‑Ready Talking Point
+“S3 is great for storing raw data, but a warehouse like Redshift or Snowflake lets me structure that data into a star schema and run fast SQL analytics. Together, they form a modern data lake + warehouse architecture.”
+
+
+
+Week 3: Warehouse Integration
+Day 1: Warehouse Setup
+- Decide between Redshift Serverless or Snowflake Trial.
+- Create the warehouse instance (Redshift clusterless endpoint or Snowflake account).
+- Configure IAM roles (Redshift) or storage integration (Snowflake) for S3 access.
+- Verify connectivity with a simple SELECT 1;
+
+CREATE WAREHOUSE SALES_WH
+WITH WAREHOUSE_SIZE = 'X-SMALL'
+AUTO_SUSPEND = 300
+AUTO_RESUME = TRUE;
+
+- CREATE WAREHOUSE SALES_WH
+Creates a new virtual warehouse named SALES_WH.
+👉 In Snowflake, a warehouse is the compute engine that runs your queries. Without it, you can’t process data.
+- WAREHOUSE_SIZE = 'X-SMALL'
+Sets the compute size to extra small.
+👉 This controls how much CPU/memory Snowflake allocates. Smaller size = fewer credits used. Perfect for trial and learning.
+- AUTO_SUSPEND = 300
+Suspends the warehouse after 300 seconds (5 minutes) of inactivity.
+👉 Saves credits by automatically pausing when you’re not running queries.
+- AUTO_RESUME = TRUE
+Automatically resumes the warehouse when you run a query.
+👉 No need to manually start it — Snowflake wakes it up for you
+
+CREATE DATABASE sales_db;
+- Creates a new database called sales_db.
+- Think of a database as a container for schemas and tables. It’s the top‑level organization unit in Snowflake
+
+USE DATABASE sales_db;
+- Switches your active context to the sales_db database.
+- This means all subsequent commands will apply inside this database.
+
+CREATE SCHEMA analytics;
+- Creates a schema named analytics inside sales_db.
+- A schema is like a folder inside the database where you group related tables and views.
+- Example: You might have analytics.fact_sales and analytics.dim_customer.
+
+USE SCHEMA analytics;
+- Switches your active context to the analytics schema.
+- Now, when you create tables, they’ll live inside sales_db.analytics.
+
+SELECT 1;
+- A simple test query.
+- If it returns 1, it confirms your warehouse is working and connected properly
+
+“I created a Snowflake database and schema to organize my warehouse, and verified connectivity with test queries. This demonstrates my ability to structure cloud data environments for analytics.”
+
 
 
 

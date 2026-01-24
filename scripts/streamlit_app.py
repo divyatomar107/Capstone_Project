@@ -105,3 +105,5 @@ if colB.button("💾 Run Backup", key="run_backup"):
 # -------------------------------
 st.markdown("---")    #adds a horizontal divider line.
 st.caption(f"Dashboard last refreshed: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+
+
